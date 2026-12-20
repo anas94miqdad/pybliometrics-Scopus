@@ -1,6 +1,7 @@
 # Ausfuehren im Uni-Netz/VPN:
 #   pip install pybliometrics
 #   SCOPUS_API_KEY=<Ihr Key> python scopus_suche_ris.py [ausgabe.ris]
+# Ausserhalb des Uni-Netzes zusaetzlich SCOPUS_INSTTOKEN=<Institutional Token> setzen.
 import os, sys, getpass
 from pathlib import Path
 import pybliometrics
@@ -8,7 +9,9 @@ from pybliometrics.scopus import ScopusSearch
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("scopus_KI_Krankenversicherung_Europa.ris")
 SP = Path(__file__).resolve().parent
-pybliometrics.init(config_path=SP / "pyb.cfg", keys=[os.environ.get("SCOPUS_API_KEY") or getpass.getpass("Scopus API-Key: ")])
+_tok = os.environ.get("SCOPUS_INSTTOKEN")  # optional: Institutional Token fuer Zugriff ausserhalb des Uni-Netzes
+pybliometrics.init(config_path=SP / "pyb.cfg", keys=[os.environ.get("SCOPUS_API_KEY") or getpass.getpass("Scopus API-Key: ")],
+                  inst_tokens=[_tok] if _tok else None)
 
 # LIMIT-TO() is not supported by the Scopus Search API -> LANGUAGE() field instead
 QUERY = ('TITLE-ABS-KEY(("artificial intelligence" OR "machine learning" OR "deep learning" OR "neural network*" OR "random forest*" OR boosting OR "elastic net" OR "statistical learning" OR "natural language processing" OR "large language model*" OR "generative AI" OR "data mining" OR "anomaly detection") '
